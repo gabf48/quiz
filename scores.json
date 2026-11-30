@@ -1,24 +1,32 @@
 {
   "title": "TOP RÄSPUNSURI CORECTE",
-  "current_question": "Cât face 15 × 4?",
-  "correct_answer": "60",
+  "current_question": "25 + 37 = ?",
+  "correct_answer": "62",
   "current_category": "math",
-  "question_index": 11,
+  "question_index": 19,
   "total_questions": 43,
-  "round_id": 12,
+  "round_id": 20,
   "round_duration": 30,
-  "remaining_seconds": 30,
-  "round_started_at": 1796045414.750172,
+  "remaining_seconds": 17,
+  "round_started_at": 1796047049.1662924,
   "phase": "playing",
-  "show_answer_until": 1796045414.7479389,
-  "highlight_until": 1796045414.7479389,
+  "show_answer_until": 1796047049.164815,
+  "highlight_until": 1796047049.164815,
   "scores": [
     {
-      "user": "@killled.2.0",
-      "points": 3
+      "user": "@emiliagoj",
+      "points": 16
     },
     {
-      "user": "@luci_lucian9",
+      "user": "@mihailucian7",
+      "points": 8
+    },
+    {
+      "user": "@servicelaptopcluj",
+      "points": 1
+    },
+    {
+      "user": "@farkas_ss",
       "points": 1
     }
   ]
