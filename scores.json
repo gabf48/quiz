@@ -1,21 +1,21 @@
 {
   "title": "TOP RÄSPUNSURI CORECTE",
-  "current_question": "13 × 7 - 12 × 8 = ?",
+  "current_question": "16 - 8 : 2 × 3 = ?",
   "current_options": [
-    "3",
-    "-5",
-    "-3",
-    "5"
+    "0",
+    "8",
+    "12",
+    "4"
   ],
-  "correct_answer": "-5",
-  "question_index": 4,
+  "correct_answer": "4",
+  "question_index": 31,
   "total_questions": 51,
-  "round_id": 5,
+  "round_id": 32,
   "round_duration": 30,
   "remaining_seconds": 30,
-  "round_started_at": 1796030255.3483489,
+  "round_started_at": 1796031092.9943771,
   "phase": "playing",
-  "show_answer_until": 1796030255.345503,
-  "highlight_until": 1796030255.345503,
+  "show_answer_until": 1796031092.992744,
+  "highlight_until": 1796031092.992744,
   "scores": []
 }
