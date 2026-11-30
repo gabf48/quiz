@@ -404,7 +404,7 @@
       updateTimerDisplay(phase, showAnswerUntil, highlightUntil);
       renderQuestion(data);
 
-      const topScores = Array.isArray(data.scores) ? data.scores.slice(0, 5) : [];
+      const topScores = Array.isArray(data.scores) ? data.scores.slice(0, 10) : [];
       const snapshot = JSON.stringify({
         title: data.title || "",
         round_id: data.round_id || 0,
@@ -421,7 +421,10 @@
       });
 
       console.log('[DEBUG] snapshot:', snapshot);
-      if (snapshot === lastSnapshot) {
+      // Always render leaderboard if scores exist, only skip if everything identical
+      const scoresChanged = lastSnapshot !== snapshot &&
+        JSON.stringify(lastSnapshot) !== JSON.stringify(snapshot);
+      if (snapshot === lastSnapshot && topScores.length > 0) {
         console.log('[DEBUG] Skipping render - snapshot unchanged');
         return;
       }
