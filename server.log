@@ -1,0 +1,23 @@
+Overlay:   http://127.0.0.1:8765/leaderboard.html
+Endpoint:  http://127.0.0.1:8765/chat
+Questions: 117 loaded
+Commands:
+  ans 16         -> change answer & start new round
+  next           -> next round (keep scores, reset timer, next question)
+  time 30        -> set round duration (seconds) & reset timer
+  auto on/off    -> toggle auto-advance on timer expiry
+  reset          -> clear leaderboard
+  msg @user 12   -> manual test
+  q              -> show current question
+  exit           -> quit
+
+Current question: 21 : 7 - 6 : 2
+Correct answer: 0
+> Traceback (most recent call last):
+  File "C:\Users\User\OneDrive\Desktop\Calcule\Script punctaj\quiz_board.py", line 291, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\User\OneDrive\Desktop\Calcule\Script punctaj\quiz_board.py", line 229, in main
+    raw = input("> ").strip()
+          ~~~~~^^^^^^
+EOFError: EOF when reading a line
