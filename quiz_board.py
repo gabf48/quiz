@@ -54,6 +54,8 @@ def start_new_round(new_answer: str | None = None, duration: int | None = None, 
         state["round_id"] += 1
         state["round_started_at"] = time.time()
         state["phase"] = "playing"
+        state["show_answer_until"] = 0
+        state["highlight_until"] = 0
         state["answered_round"].clear()
 
 

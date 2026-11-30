@@ -421,10 +421,7 @@
       });
 
       console.log('[DEBUG] snapshot:', snapshot);
-      // Always render leaderboard if scores exist, only skip if everything identical
-      const scoresChanged = lastSnapshot !== snapshot &&
-        JSON.stringify(lastSnapshot) !== JSON.stringify(snapshot);
-      if (snapshot === lastSnapshot && topScores.length > 0) {
+      if (snapshot === lastSnapshot) {
         console.log('[DEBUG] Skipping render - snapshot unchanged');
         return;
       }
