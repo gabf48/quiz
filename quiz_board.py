@@ -12,11 +12,14 @@ QUESTIONS_FILE = BASE_DIR / "questions.json"
 HOST = "127.0.0.1"
 PORT = 8765
 
-# Load questions - filter to only math
+# Load questions - use all categories, shuffle each round
+import random
+
 with open(QUESTIONS_FILE, "r", encoding="utf-8") as f:
     ALL_QUESTIONS = json.load(f)
 
-QUESTIONS = [q for q in ALL_QUESTIONS if q.get("category") == "math"]
+QUESTIONS = ALL_QUESTIONS.copy()
+random.shuffle(QUESTIONS)
 
 state = {
     "title": "TOP RÄSPUNSURI CORECTE",

@@ -1,32 +1,112 @@
 {
   "title": "TOP RÄSPUNSURI CORECTE",
-  "current_question": "25 + 37 = ?",
-  "correct_answer": "62",
+  "current_question": "81 : 9 = ?",
+  "correct_answer": "9",
   "current_category": "math",
-  "question_index": 19,
+  "question_index": 20,
   "total_questions": 43,
-  "round_id": 20,
+  "round_id": 494,
   "round_duration": 30,
-  "remaining_seconds": 17,
-  "round_started_at": 1796047049.1662924,
+  "remaining_seconds": 30,
+  "round_started_at": 1796066182.043693,
   "phase": "playing",
-  "show_answer_until": 1796047049.164815,
-  "highlight_until": 1796047049.164815,
+  "show_answer_until": 0,
+  "highlight_until": 0,
   "scores": [
     {
-      "user": "@emiliagoj",
-      "points": 16
+      "user": "@crengutasaracut",
+      "points": 72
     },
     {
-      "user": "@mihailucian7",
+      "user": "@little.goblin.hat",
+      "points": 60
+    },
+    {
+      "user": "@brbuic",
+      "points": 48
+    },
+    {
+      "user": "@terezahodorogea",
+      "points": 26
+    },
+    {
+      "user": "@mary032003",
+      "points": 24
+    },
+    {
+      "user": "@stevann013",
+      "points": 23
+    },
+    {
+      "user": "@marius.adochitei0",
+      "points": 17
+    },
+    {
+      "user": "@ioanamacarie2",
+      "points": 14
+    },
+    {
+      "user": "@lilisicostelborce",
+      "points": 13
+    },
+    {
+      "user": "@cristianu751",
+      "points": 10
+    },
+    {
+      "user": "@r.ddaliz",
       "points": 8
+    },
+    {
+      "user": "@mihaeladaniela61",
+      "points": 7
+    },
+    {
+      "user": "@saraisbored1",
+      "points": 5
+    },
+    {
+      "user": "@mariaatasieipoort2",
+      "points": 4
+    },
+    {
+      "user": "@nicoleta.475",
+      "points": 3
+    },
+    {
+      "user": "@tudor.iasmina.pau",
+      "points": 2
+    },
+    {
+      "user": "@adriancin488",
+      "points": 2
+    },
+    {
+      "user": "@gabyplyzqtq",
+      "points": 2
+    },
+    {
+      "user": "@mrvlad374",
+      "points": 2
     },
     {
       "user": "@servicelaptopcluj",
       "points": 1
     },
     {
-      "user": "@farkas_ss",
+      "user": "@user3123065885146",
+      "points": 1
+    },
+    {
+      "user": "@freeformofme",
+      "points": 1
+    },
+    {
+      "user": "@popovicimariabeatrice",
+      "points": 1
+    },
+    {
+      "user": "@florinbuzatu4",
       "points": 1
     }
   ]
