@@ -1,21 +1,25 @@
 {
   "title": "TOP RÄSPUNSURI CORECTE",
-  "current_question": "16 - 8 : 2 × 3 = ?",
-  "current_options": [
-    "0",
-    "8",
-    "12",
-    "4"
-  ],
-  "correct_answer": "4",
-  "question_index": 31,
-  "total_questions": 51,
-  "round_id": 32,
+  "current_question": "Cât face 15 × 4?",
+  "correct_answer": "60",
+  "current_category": "math",
+  "question_index": 11,
+  "total_questions": 43,
+  "round_id": 12,
   "round_duration": 30,
   "remaining_seconds": 30,
-  "round_started_at": 1796031092.9943771,
+  "round_started_at": 1796045414.750172,
   "phase": "playing",
-  "show_answer_until": 1796031092.992744,
-  "highlight_until": 1796031092.992744,
-  "scores": []
+  "show_answer_until": 1796045414.7479389,
+  "highlight_until": 1796045414.7479389,
+  "scores": [
+    {
+      "user": "@killled.2.0",
+      "points": 3
+    },
+    {
+      "user": "@luci_lucian9",
+      "points": 1
+    }
+  ]
 }

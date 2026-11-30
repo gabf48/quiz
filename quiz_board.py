@@ -53,6 +53,7 @@ def start_new_round(new_answer: str | None = None, duration: int | None = None, 
             state["current_category"] = q.get("category", "math")
         state["round_id"] += 1
         state["round_started_at"] = time.time()
+        state["phase"] = "playing"
         state["answered_round"].clear()
 
 
@@ -120,8 +121,8 @@ def extract_user_and_msg_from_dict(d: dict) -> tuple[str, str]:
     if not isinstance(d, dict):
         return "", ""
 
-    user_keys = ("user", "username", "uniqueId", "unique_id", "nickname", "nickName", "author", "sender")
-    msg_keys = ("message", "comment", "text", "msg", "content", "chatMessage", "chat_message")
+    user_keys = ("user", "username", "value1", "uniqueId", "unique_id", "nickname", "nickName", "author", "sender")
+    msg_keys = ("message", "comment", "text", "value2", "msg", "content", "chatMessage", "chat_message")
 
     user = ""
     msg = ""
@@ -140,7 +141,7 @@ def extract_user_and_msg_from_dict(d: dict) -> tuple[str, str]:
             msg = str(val).strip()
             break
 
-    if (not user or not msg):
+    if not user or not msg:
         for nested_key in ("data", "payload", "event", "body"):
             nested = d.get(nested_key)
             if isinstance(nested, dict):
@@ -160,19 +161,15 @@ def process_chat_message(username: str, message: str) -> bool:
         clean_user = "@" + clean_user
 
     with lock:
-        # Reject answers during answer reveal phase
         if state.get("phase") == "showing_answer":
             return False
 
         if clean_user in state["answered_round"]:
             return False
 
-        # Direct comparison - user types the answer directly (number or text)
-        # Normalize both for comparison (strip, case-insensitive for text)
         user_answer = clean_msg.strip()
-        correct = state["correct_answer"].strip()
+        correct = str(state["correct_answer"]).strip()
 
-        # Try numeric comparison first (handles "56" vs "56")
         try:
             if float(user_answer) == float(correct):
                 state["points"][clean_user] = state["points"].get(clean_user, 0) + 1
@@ -180,15 +177,12 @@ def process_chat_message(username: str, message: str) -> bool:
                 save_scores()
                 return True
         except ValueError:
-            # Fall back to case-insensitive string comparison
             if user_answer.lower() == correct.lower():
                 state["points"][clean_user] = state["points"].get(clean_user, 0) + 1
                 state["answered_round"].append(clean_user)
                 save_scores()
                 return True
     return False
-
-
 class QuizHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(BASE_DIR), **kwargs)
@@ -198,10 +192,11 @@ class QuizHandler(SimpleHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         super().end_headers()
 
-    def _send_json(self, status_code: int, data: dict):
-        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    def _send_json(self, status_code, payload):
+        body = json.dumps(payload).encode("utf-8")
         self.send_response(status_code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
+        self._set_cors_headers()
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -210,23 +205,32 @@ class QuizHandler(SimpleHTTPRequestHandler):
         print(f"[HANDLER] do_GET: {self.path}", flush=True)
         parsed = urlparse(self.path)
         if parsed.path == "/chat":
-            print("[HANDLER] Handling /chat", flush=True)
             params = parse_qs(parsed.query)
-            print(f"[HANDLER] Params: {params}", flush=True)
+            print(f"[GET /chat] params={params}", flush=True)
             user, msg = extract_user_and_msg_from_dict({k: v[0] for k, v in params.items() if v})
-            print(f"[HANDLER] User: {user}, Msg: {msg}", flush=True)
             added = process_chat_message(user, msg)
-            print(f"[HANDLER] Added: {added}", flush=True)
+            print(f"[GET /chat] user={user!r} msg={msg!r} added={added}", flush=True)
             self._send_json(200, {"ok": True, "added": added})
-            print("[HANDLER] Response sent", flush=True)
             return
         super().do_GET()
 
+    def _set_cors_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._set_cors_headers()
+        self.end_headers()
+
     def do_POST(self):
+        print(f"[HANDLER] do_POST: {self.path}", flush=True)
         parsed = urlparse(self.path)
         if parsed.path == "/chat":
             length = int(self.headers.get("Content-Length", "0"))
             raw_body = self.rfile.read(length).decode("utf-8", errors="ignore") if length > 0 else ""
+            print(f"[POST /chat] body={raw_body!r}", flush=True)
 
             user = ""
             msg = ""
@@ -240,6 +244,7 @@ class QuizHandler(SimpleHTTPRequestHandler):
                 user, msg = extract_user_and_msg_from_dict({k: v[0] for k, v in form.items() if v})
 
             added = process_chat_message(user, msg)
+            print(f"[POST /chat] user={user!r} msg={msg!r} added={added}", flush=True)
             self._send_json(200, {"ok": True, "added": added})
             return
 
@@ -339,7 +344,44 @@ def main():
     finally:
         server.shutdown()
         server.server_close()
+    
+import asyncio
+from TikTokLive import TikTokLiveClient
+from TikTokLive.events import CommentEvent, ConnectEvent
+
+TIKTOK_USERNAME = "@service_smart_cluj"
+
+
+def start_tiktok_listener():
+    def run_client():
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        client = TikTokLiveClient(unique_id=TIKTOK_USERNAME)
+
+        @client.on(ConnectEvent)
+        async def on_connect(event: ConnectEvent):
+            print(f"\n[TikTok] Conectat la {TIKTOK_USERNAME}\n> ", end="", flush=True)
+
+        @client.on(CommentEvent)
+        async def on_comment(event: CommentEvent):
+            user = getattr(event.user, "unique_id", None) or getattr(event.user, "nickname", "viewer")
+            comment = str(getattr(event, "comment", "") or "").strip()
+            cleaned = re.sub(r"^!a\s+", "", comment, flags=re.IGNORECASE).replace(",", ".").strip()
+            if cleaned:
+                added = process_chat_message(str(user), cleaned)
+                if added:
+                    print(f"\n[PUNCT] @{user} -> {cleaned}\n> ", end="", flush=True)
+
+        while True:
+            try:
+                client.run()
+            except Exception as e:
+                print(f"\n[TikTok retry] {e}\n> ", end="", flush=True)
+                time.sleep(5)
+
+    threading.Thread(target=run_client, daemon=True).start()
 
 
 if __name__ == "__main__":
+    start_tiktok_listener()
     main()
