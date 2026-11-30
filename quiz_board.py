@@ -28,6 +28,7 @@ state = {
     "correct_answer": QUESTIONS[0]["answer"],
     "current_question": QUESTIONS[0]["question"],
     "current_options": _initial_opts,
+    "current_category": QUESTIONS[0].get("category", "general"),
     "question_index": 0,
     "round_id": 1,
     "round_duration": 30,
@@ -60,6 +61,7 @@ def start_new_round(new_answer: str | None = None, duration: int | None = None, 
             state["correct_answer"] = correct
             state["current_question"] = q["question"]
             state["current_options"] = options
+            state["current_category"] = q.get("category", "general")
         state["round_id"] += 1
         state["round_started_at"] = time.time()
         state["answered_round"].clear()
@@ -82,6 +84,7 @@ def save_scores():
         "current_question": state.get("current_question", ""),
         "current_options": state.get("current_options", []),
         "correct_answer": state.get("correct_answer", ""),
+        "current_category": state.get("current_category", "general"),
         "question_index": state.get("question_index", 0),
         "total_questions": len(QUESTIONS),
         "round_id": state["round_id"],
