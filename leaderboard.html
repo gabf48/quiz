@@ -153,81 +153,21 @@
     }
 
     .category-badge.math { background: rgba(56, 189, 248, 0.3); border-color: rgba(56, 189, 248, 0.6); color: #7dd3fc; }
-    .category-badge.geography { background: rgba(34, 197, 94, 0.3); border-color: rgba(34, 197, 94, 0.6); color: #4ade80; }
-    .category-badge.history { background: rgba(251, 191, 36, 0.3); border-color: rgba(251, 191, 36, 0.6); color: #fde047; }
-    .category-badge.science { background: rgba(168, 85, 247, 0.3); border-color: rgba(168, 85, 247, 0.6); color: #d8b4fe; }
-    .category-badge.general { background: rgba(249, 115, 22, 0.3); border-color: rgba(249, 115, 22, 0.6); color: #fed7aa; }
-    .category-badge.art { background: rgba(236, 72, 153, 0.3); border-color: rgba(236, 72, 153, 0.6); color: #fbcfe8; }
-    .category-badge.sport { background: rgba(20, 184, 166, 0.3); border-color: rgba(20, 184, 166, 0.6); color: #5eead4; }
-    .category-badge.entertainment { background: rgba(217, 70, 239, 0.3); border-color: rgba(217, 70, 239, 0.6); color: #f5d0fe; }
-    .category-badge.technology { background: rgba(29, 78, 216, 0.3); border-color: rgba(29, 78, 216, 0.6); color: #bfdbfe; }
 
     .question-text {
-      font-size: clamp(20px, 3.5vw, 32px);
+      font-size: clamp(28px, 5vw, 48px);
       font-weight: 800;
       color: #7dd3fc;
       line-height: 1.3;
       margin-bottom: 14px;
     }
 
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .answer-reveal {
+      font-size: clamp(24px, 4vw, 40px);
+      font-weight: 800;
+      color: #22c55e;
       margin-top: 10px;
-    }
-
-    .option-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(255, 255, 255, 0.15);
-      border-radius: 12px;
-      padding: 14px 16px;
-      font-size: clamp(16px, 2.5vw, 24px);
-      font-weight: 700;
-      color: #f8fafc;
-      cursor: default;
-      transition: all 0.15s ease;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: relative;
-    }
-
-    .option-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .option-btn.correct {
-      background: rgba(34, 197, 94, 0.15);
-      border-color: rgba(34, 197, 94, 0.5);
-    }
-
-    .option-label {
-      background: rgba(56, 189, 248, 0.3);
-      color: #7dd3fc;
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-size: clamp(14px, 2vw, 18px);
-      font-weight: 800;
-      min-width: 36px;
-      text-align: center;
-    }
-
-    .option-text {
-      flex: 1;
-      text-align: left;
-    }
-
-    .correct-badge {
-      background: #22c55e;
-      color: #fff;
-      font-size: clamp(14px, 2vw, 18px);
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      animation: pulse 1.5s ease-in-out infinite;
+      animation: pulse 1s ease-in-out infinite;
     }
 
     @keyframes pulse {
@@ -313,7 +253,7 @@
       justify-content: center;
       text-align: center;
       padding: 20px 16px;
-      font-size: clamp(18px, 3vw, 28px);
+      font-size: clamp(16px, 2.5vw, 22px);
       font-weight: 700;
       color: #cbd5e1;
       border: 2px dashed rgba(255, 255, 255, 0.16);
@@ -335,7 +275,7 @@
       <div id="progress" class="progress-bar"></div>
     </div>
     <div id="list" class="list">
-      <div class="empty">Scrie răspunsul corect în chat (A/B/C/D sau 1/2/3/4)!</div>
+      <div class="empty">Scrie răspunsul corect în chat (ex: 56)!</div>
     </div>
   </div>
 
@@ -352,14 +292,13 @@
     let roundStartedAt = Date.now() / 1000;
     let currentPhase = "playing";
     let currentHighlightUntil = 0;
-    const ANSWER_DISPLAY_DURATION = 3;
 
     function escapeHtml(str) {
       return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
     }
 
     function formatTime(totalSeconds) {
@@ -423,45 +362,22 @@
 
     function renderQuestion(data) {
       const q = data.current_question;
-      const options = data.current_options || [];
       const correctAnswer = data.correct_answer || "";
-      const category = data.current_category || "general";
+      const category = data.current_category || "math";
       const phase = data.phase || "playing";
       const highlightUntil = data.highlight_until || 0;
       const nowSec = Date.now() / 1000;
       const showHighlight = phase === "showing_answer" && nowSec < highlightUntil;
-      console.log('[DEBUG] renderQuestion called', { q, options, correctAnswer, category, phase, showHighlight });
+      console.log('[DEBUG] renderQuestion called', { q, correctAnswer, category, phase, showHighlight });
       if (q) {
-        let optionsHtml = "";
-        if (options.length === 4) {
-          const labels = ["A", "B", "C", "D"];
-          optionsHtml = '<div class="options-grid">';
-          for (let i = 0; i < options.length; i++) {
-            const opt = options[i];
-            const isCorrect = String(opt) === String(correctAnswer);
-            const showCorrect = showHighlight && isCorrect;
-            optionsHtml += '<div class="option-btn' + (showCorrect ? ' correct' : '') + '">';
-            optionsHtml += '<span class="option-label">' + labels[i] + '</span>';
-            optionsHtml += '<span class="option-text">' + escapeHtml(opt) + '</span>';
-            if (showCorrect) {
-              optionsHtml += '<span class="correct-badge">✓</span>';
-            }
-            optionsHtml += '</div>';
-          }
-          optionsHtml += '</div>';
-        }
         const categoryLabel = {
-          math: "Matematică",
-          geography: "Geografie",
-          history: "Istorie",
-          science: "Știință",
-          general: "Cultura Generală",
-          art: "Artă",
-          sport: "Sport",
-          entertainment: "Divertisment",
-          technology: "Tehnologie"
+          math: "Matematică"
         }[category] || category;
-        questionEl.innerHTML = '<span class="category-badge ' + category + '">' + categoryLabel + '</span><div class="question-text">' + escapeHtml(q) + '</div>' + optionsHtml;
+        let answerHtml = "";
+        if (showHighlight) {
+          answerHtml = '<div class="answer-reveal">✓ ' + escapeHtml(correctAnswer) + '</div>';
+        }
+        questionEl.innerHTML = '<span class="category-badge ' + category + '">' + categoryLabel + '</span><div class="question-text">' + escapeHtml(q) + '</div>' + answerHtml;
         console.log('[DEBUG] questionEl.innerHTML set');
       } else {
         questionEl.innerHTML = "";
@@ -471,7 +387,6 @@
     function renderScores(data) {
       console.log('[DEBUG] renderScores called', {
         current_question: data.current_question,
-        current_options: data.current_options,
         correct_answer: data.correct_answer,
         scores: data.scores
       });
@@ -496,9 +411,8 @@
         round_duration: roundDuration,
         round_started_at: roundStartedAt,
         current_question: data.current_question || "",
-        current_options: data.current_options || [],
         correct_answer: data.correct_answer || "",
-        current_category: data.current_category || "general",
+        current_category: data.current_category || "math",
         highlight_until: data.highlight_until || 0,
         question_index: data.question_index || 0,
         total_questions: data.total_questions || 0,
@@ -516,7 +430,7 @@
       if (data.title) titleEl.textContent = data.title;
 
       if (!topScores.length) {
-        listEl.innerHTML = '<div class="empty">Scrie răspunsul corect în chat (A/B/C/D sau 1/2/3/4)!</div>';
+        listEl.innerHTML = '<div class="empty">Scrie răspunsul corect în chat (ex: 56)!</div>';
         return;
       }
 

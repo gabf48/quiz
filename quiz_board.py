@@ -2,7 +2,6 @@ import json
 import re
 import threading
 import time
-import tempfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -13,22 +12,17 @@ QUESTIONS_FILE = BASE_DIR / "questions.json"
 HOST = "127.0.0.1"
 PORT = 8765
 
-# Load questions
+# Load questions - filter to only math
 with open(QUESTIONS_FILE, "r", encoding="utf-8") as f:
-    QUESTIONS = json.load(f)
+    ALL_QUESTIONS = json.load(f)
 
-import random
-
-# Shuffle initial options
-_initial_opts = QUESTIONS[0].get("options", [])[:]
-random.shuffle(_initial_opts)
+QUESTIONS = [q for q in ALL_QUESTIONS if q.get("category") == "math"]
 
 state = {
     "title": "TOP RÄSPUNSURI CORECTE",
     "correct_answer": QUESTIONS[0]["answer"],
     "current_question": QUESTIONS[0]["question"],
-    "current_options": _initial_opts,
-    "current_category": QUESTIONS[0].get("category", "general"),
+    "current_category": QUESTIONS[0].get("category", "math"),
     "question_index": 0,
     "round_id": 1,
     "round_duration": 30,
@@ -54,14 +48,9 @@ def start_new_round(new_answer: str | None = None, duration: int | None = None, 
         if advance_question:
             state["question_index"] = (state["question_index"] + 1) % len(QUESTIONS)
             q = QUESTIONS[state["question_index"]]
-            correct = q["answer"]
-            options = q.get("options", [])[:]
-            # Shuffle options so correct answer is at random position
-            random.shuffle(options)
-            state["correct_answer"] = correct
+            state["correct_answer"] = q["answer"]
             state["current_question"] = q["question"]
-            state["current_options"] = options
-            state["current_category"] = q.get("category", "general")
+            state["current_category"] = q.get("category", "math")
         state["round_id"] += 1
         state["round_started_at"] = time.time()
         state["answered_round"].clear()
@@ -82,9 +71,8 @@ def save_scores():
     payload = {
         "title": state["title"],
         "current_question": state.get("current_question", ""),
-        "current_options": state.get("current_options", []),
         "correct_answer": state.get("correct_answer", ""),
-        "current_category": state.get("current_category", "general"),
+        "current_category": state.get("current_category", "math"),
         "question_index": state.get("question_index", 0),
         "total_questions": len(QUESTIONS),
         "round_id": state["round_id"],
@@ -179,33 +167,25 @@ def process_chat_message(username: str, message: str) -> bool:
         if clean_user in state["answered_round"]:
             return False
 
-        # Parse user answer: accept A/B/C/D or 1/2/3/4
-        msg_upper = clean_msg.upper().strip()
-        selected_answer = None
+        # Direct comparison - user types the answer directly (number or text)
+        # Normalize both for comparison (strip, case-insensitive for text)
+        user_answer = clean_msg.strip()
+        correct = state["correct_answer"].strip()
 
-        # Check for A/B/C/D
-        if msg_upper in ("A", "B", "C", "D"):
-            idx = ord(msg_upper) - ord("A")
-            options = state.get("current_options", [])
-            if 0 <= idx < len(options):
-                selected_answer = options[idx]
-        # Check for 1/2/3/4
-        elif msg_upper in ("1", "2", "3", "4"):
-            idx = int(msg_upper) - 1
-            options = state.get("current_options", [])
-            if 0 <= idx < len(options):
-                selected_answer = options[idx]
-        # Check if message contains the exact answer text
-        else:
-            # Try to extract number/word from message
-            if clean_msg == state["correct_answer"]:
-                selected_answer = state["correct_answer"]
-
-        if selected_answer is not None and selected_answer == state["correct_answer"]:
-            state["points"][clean_user] = state["points"].get(clean_user, 0) + 1
-            state["answered_round"].append(clean_user)
-            save_scores()
-            return True
+        # Try numeric comparison first (handles "56" vs "56")
+        try:
+            if float(user_answer) == float(correct):
+                state["points"][clean_user] = state["points"].get(clean_user, 0) + 1
+                state["answered_round"].append(clean_user)
+                save_scores()
+                return True
+        except ValueError:
+            # Fall back to case-insensitive string comparison
+            if user_answer.lower() == correct.lower():
+                state["points"][clean_user] = state["points"].get(clean_user, 0) + 1
+                state["answered_round"].append(clean_user)
+                save_scores()
+                return True
     return False
 
 
@@ -291,17 +271,16 @@ def main():
     server = start_server()
     print(f"Overlay:   http://{HOST}:{PORT}/leaderboard.html")
     print(f"Endpoint:  http://{HOST}:{PORT}/chat")
-    print(f"Questions: {len(QUESTIONS)} loaded")
+    print(f"Questions: {len(QUESTIONS)} math questions loaded")
     print("Commands:")
     print("  next           -> next round (keep scores, reset timer, next question)")
     print("  time 30        -> set round duration (seconds) & reset timer")
     print("  auto on/off    -> toggle auto-advance on timer expiry")
     print("  reset          -> clear leaderboard")
-    print("  msg @user A    -> manual test (answer with A/B/C/D)")
+    print("  msg @user 56   -> manual test (type answer directly)")
     print("  q              -> show current question")
     print("  exit           -> quit\n")
     print(f"Current question: {state['current_question']}")
-    print(f"Options: {state['current_options']}")
     print(f"Correct answer: {state['correct_answer']}")
 
     try:
@@ -317,7 +296,7 @@ def main():
                     start_new_round()
                     save_scores()
                 print(f"New round #{state['round_id']} ({state['round_duration']}s): {state['current_question']}")
-                print(f"Options: {state['current_options']} | Answer: {state['correct_answer']}")
+                print(f"Answer: {state['correct_answer']}")
             elif raw == "reset":
                 with lock:
                     state["points"].clear()
@@ -347,7 +326,6 @@ def main():
             elif raw == "q":
                 with lock:
                     print(f"Q{state['question_index'] + 1}: {state['current_question']}")
-                    print(f"Options: {state['current_options']}")
                     print(f"Correct: {state['correct_answer']}")
             elif raw.startswith("msg "):
                 parts = raw.split(" ", 2)
@@ -355,7 +333,7 @@ def main():
                     added = process_chat_message(parts[1], parts[2])
                     print("Point added." if added else "Ignored.")
                 else:
-                    print("Usage: msg @user A")
+                    print("Usage: msg @user 56")
             else:
                 print("Unknown command.")
     finally:
